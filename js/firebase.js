@@ -13,7 +13,7 @@ import {
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyDHepTwGYuRIdoRQyUO-OBDBZ01s1djKQo',
-  authDomain: 'https://firebaseapp.com',
+  authDomain: 'infinity-qotw.firebaseapp.com',
   projectId: 'infinity-qotw',
   appId: '1:930957127148:web:12f2e91b384120441de4c9',
 };
