@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function mail() {
+      return request.auth.token.email.lower();
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(mail()));
+    }
+    // CHANGE the domain here if yours differs
+    function isMember() {
+      return signedIn() && (mail().matches('.+@iisermohali[.]ac[.]in') || isAdmin());
+    }
+    function problemOpen(pid) {
+      let p = get(/databases/$(database)/documents/problems/$(pid)).data;
+      return p.status == 'live' && request.time < p.closesAt;
+    }
+
+    // ---------- admins: managed by hand in the Firebase console ----------
+    // Document id = admin's email (lowercase). Fields can be anything, e.g. { name: "Brian" }
+    match /admins/{adminId} {
+      allow get: if signedIn() && mail() == adminId;
+      allow list, write: if false;
+    }
+
+    // ---------- members ----------
+    match /users/{uid} {
+      allow read: if isMember();
+      allow create: if isMember() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'points', 'solved', 'joinedAt'])
+        && request.resource.data.points == 0
+        && request.resource.data.solved == 0
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.joinedAt == request.time;
+      allow update: if isAdmin() || (isMember() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photo'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- problems ----------
+    // Drafts are invisible to members. Clients must query with where('status','in',['live','closed']).
+    match /problems/{pid} {
+      allow read: if isMember() && (resource.data.status in ['live', 'closed'] || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Admin-only scratchpad per problem (source, own answer notes)
+    match /problem_private/{pid} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---------- submissions: doc id = pid_uid ----------
+    match /submissions/{sid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['pid', 'uid', 'name', 'email', 'answer', 'explanation', 'submittedAt', 'status', 'awardedPoints', 'creditPct'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == mail()
+        && sid == request.resource.data.pid + '_' + request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.awardedPoints == 0
+        && request.resource.data.creditPct == 0
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() > 0
+        && request.resource.data.answer.size() <= 500
+        && request.resource.data.explanation is string
+        && request.resource.data.explanation.size() <= 4000
+        && request.resource.data.name.size() <= 40
+        && problemOpen(request.resource.data.pid);
+
+      allow update: if isAdmin() || (isMember()
+        && resource.data.uid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'explanation', 'submittedAt'])
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.answer.size() > 0
+        && request.resource.data.answer.size() <= 500
+        && request.resource.data.explanation.size() <= 4000
+        && problemOpen(resource.data.pid));
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- site config (announcement banner) ----------
+    match /config/{docId} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+  }
+}

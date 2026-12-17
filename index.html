@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QOTW · Infinity Math Club, IISER Mohali</title>
+  <meta name="description" content="Question of the Week by the Infinity Math Club, IISER Mohali.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='56' fill='%23f4c25b'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <section id="gate" class="gate">
+    <div>
+      <div class="inf">∞</div>
+      <h1>Question of the Week</h1>
+      <p>One hard problem every week from the Infinity Math Club. Solve it, climb the leaderboard, and build an archive of problems worth remembering.</p>
+      <button id="login" class="btn primary big">Sign in with institute mail</button>
+      <div id="gate-err" class="err"></div>
+      <small>Only @iisermohali.ac.in accounts can sign in.</small>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <header class="top">
+      <a class="brand" href="#current"><span class="i">∞</span> QOTW</a>
+      <nav>
+        <a href="#current" data-v="current">This week</a>
+        <a href="#leaderboard" data-v="leaderboard">Leaderboard</a>
+        <a href="#archive" data-v="archive">Archive</a>
+        <a href="#about" data-v="about">Scoring</a>
+      </nav>
+      <div id="chip" class="chip-user"></div>
+    </header>
+    <div id="banner" class="banner" hidden></div>
+    <main id="view"></main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toasts"></div>
+</body>
+</html>
